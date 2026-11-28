@@ -230,9 +230,27 @@ while True:
     print("2 - Adicionar Produtos ao carrinho")
     print("3 - Consultar Carrinho")
     print("4 - Pagar e emitir Fatura")
+    print("0 - Terminar e guardar stock")
+    op=input("Opção: ").strip()
+    print()
 
-
-
+    if op=="1";
+        listar_produtos(produtos)
+    elif op=="2":
+        codigo=input("Código do produto:").strip()
+    elif op=="3":
+        consultar_carrinho(carrinho,produtos)
+    elif op=="4":
+        pagar(carrinho,produtos)
+    elif op=="0":
+        nome=input("Ficheiro onde guardar (Enter = " + ficheiro + "): ").strip()
+        if nome=="":
+            nome=ficheiro
+        if guardar_produtos(nome,produtos):
+                print ("Stock guardado em ",nome)
+        break
+    else:
+        print("Opção inválida")
 
 if __name__ == "__main__":
     main()
