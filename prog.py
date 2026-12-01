@@ -1,9 +1,11 @@
-# GRUPO: ...
+# GRUPO: P14E
 
 # Desenvolvam o trabalho neste ficheiro.
 # Podem criar outros ficheiros e importá-los aqui.
 
 import sys
+import os
+from datetime import datetime
 
 #variaveis globais
 limite_desconto= 5
@@ -61,6 +63,10 @@ def guardar_produtos(nome_ficheiro, produtos):
     return True 
 
 def consultar_produto(produtos, codigo):
+    if codigo == "" or codigo is None:
+        print("Código inválido.")
+        input("Pressione Enter para continuar...")
+        return
     if codigo in produtos:
         p=produtos[codigo]
         print("Código:", codigo)
@@ -69,10 +75,15 @@ def consultar_produto(produtos, codigo):
         print("Preço:", format(p["preco"], ".2f"))
 
         print("Stock:", p["stock"])
+        input("Pressione Enter para continuar...")
     else:
         print("Produto não encontrado.")
+        input("Pressione Enter para continuar...")
 
 def adicionar_produto_carrinho(carrinho, produtos, codigo, quantidade):
+    if codigo == "" or codigo is None:
+        print("Código inválido.")
+        return False
     if codigo not in produtos:
         print("Produto não encontrado.")
         return False
@@ -97,21 +108,26 @@ def adicionar_produto_carrinho(carrinho, produtos, codigo, quantidade):
 def consultar_carrinho(carrinho, produtos):
     if not carrinho:
         print("O carrinho está vazio.")
-        return
+        input("Pressione Enter para continuar...")
+        return 0.0
     total=0.0
+    total_unidades=0
     print("Carrinho de Compras:")
     for codigo, quantidade in carrinho.items():
         p=produtos[codigo]
         preco_bruto= p["preco"] * quantidade
         desconto, final=calcular_desconto(preco_bruto, quantidade)
         total += final
+        total_unidades += quantidade
         print(f"Código: {codigo}, Nome: {p['nome']}, Quantidade: {quantidade}, Preço Unitário: {format(p['preco'], '.2f')}, Desconto: {format(desconto, '.2f')}, Preço Final: {format(final, '.2f')}")
-    print(f"Total a pagar: {format(total, '.2f')}")
+    print(f"Total de {total_unidades} unidades - Total a pagar: {format(total, '.2f')}")
+    input("Pressione Enter para continuar...")
     return total
 
 def pagar_carrinho(carrinho, produtos):
     if not carrinho:
         print("O carrinho está vazio. Não há nada a pagar.")
+        input("Pressione Enter para continuar...")
         return
 
     categorias=[]
@@ -121,8 +137,8 @@ def pagar_carrinho(carrinho, produtos):
             categorias.append(produtos[codigo]["categoria"])
     categorias.sort()
 
-    print("Fatura")
-    print(f"{'Código':<7} {'Produto':<30} {'Qtd':>5} {'Preço':>8} {'Subtot.':>8} {'Desc.':>8} {'Total':>8}")
+    print("Fatura -", datetime.now().strftime("%d/%m/%Y %H:%M:%S"))
+    print(f"{'Código':<10} {'Produto':<35} {'Qtd':>5} {'Preço':>9} {'Subtot.':>9} {'Desc.':>9} {'Total':>9}")
 
     total_bruto=0.0
     total_desc=0.0
@@ -150,9 +166,9 @@ def pagar_carrinho(carrinho, produtos):
         produtos[codigo]["stock"]-=carrinho[codigo]
     carrinho.clear()
     print("Pagamento concluído.")
+    input("Pressione Enter para continuar...")
 
 
-    
 def calcular_desconto(total, quantidade):
     if quantidade >= limite_desconto:
         desconto = total * taxa_desconto
@@ -203,28 +219,39 @@ def listar_produtos(produtos):
                 lista.append(codigo)
     elif op=="5":
         codigo=input("Código: ").strip()
-
-
+        if codigo == "":
+            print("Código não pode estar vazio.")
+            input("Pressione Enter para continuar...")
+            return
+        if codigo not in produtos:
+            print("Produto não encontrado.")
+            input("Pressione Enter para continuar...")
+            return
         consultar_produto(produtos, codigo)
         return 
     else:
         print("Opção inválida")
-        return 
-        
-
+        input("Pressione Enter para continuar...")
+        return
+    if len(lista) == 0:
+        print("Nenhum produto encontrado.")
+        input("Pressione Enter para continuar...")
+        return
 
     mostrar_lista(lista,produtos)
 
 def mostrar_lista(lista, produtos):
     if len(lista)==0:
         print("Nenhum produto encontrado")
+        input("Pressione Enter para continuar...")
         return
-    print(f"{'Código':<7} {'Nome':<32} {'Categoria':<18} {'Preço':>7} {'Stock':>6}")
+    print(f"{'Código':<10} {'Nome':<35} {'Categoria':<20} {'Preço':>8} {'Stock':>6}")
 
 
     for codigo in lista:
         p=produtos[codigo]
-        print(f"{codigo:<7} {p['nome']:<32} {p['categoria']:<18} {p['preco']:>7.2f} {p['stock']:>6}")
+        print(f"{codigo:<10} {p['nome']:<35} {p['categoria']:<20} {p['preco']:>8.2f} {p['stock']:>6}")
+    input("Pressione Enter para continuar...")
 
 
 def main():
@@ -240,7 +267,7 @@ def main():
     carrinho={}
 
     while True:
-        print()
+        os.system('clear' if os.name != 'nt' else 'cls')
         print("===Supermercado===")
         print("1 - Consultar Produtos")
         print("2 - Adicionar Produtos ao carrinho")
@@ -256,6 +283,14 @@ def main():
             listar_produtos(produtos)
         elif op=="2":
             codigo=input("Código do produto: ").strip()
+            if codigo == "":
+                print("Código não pode estar vazio.")
+                input("Pressione Enter para continuar...")
+                continue
+            if codigo not in produtos:
+                print("Produto não encontrado.")
+                input("Pressione Enter para continuar...")
+                continue
             try:
                 quantidade=int(input("Quantidade: ").strip())
             except ValueError:
@@ -267,17 +302,21 @@ def main():
         elif op=="4":
             pagar_carrinho(carrinho,produtos)
         elif op=="0":
-            nome=input("Ficheiro onde guardar (Enter = " + ficheiro + "): ").strip()
-            if nome=="":
-                nome=ficheiro
-
-
-            if guardar_produtos(nome,produtos):
-                print ("Stock guardado em ",nome)
-            break
+            resp=input("Guardar stock? (s/n): ").strip().lower()
+            if resp in ['s', 'sim']:
+                nome=input("Ficheiro onde guardar (Enter = " + ficheiro + ".txt): ").strip()
+                if nome=="":
+                    nome=ficheiro
+                # Garantir que termina com .txt
+                if not nome.endswith('.txt'):
+                    nome += '.txt'
+                if guardar_produtos(nome,produtos):
+                    print("Stock guardado em", nome)
+                    break
+            else:
+                print("Stock não foi guardado.")
+                break
         else:
-
-
             print("Opção inválida")
 
 if __name__ == "__main__":
