@@ -169,6 +169,75 @@ def pagar_carrinho(carrinho, produtos):
     input("Pressione Enter para continuar...")
 
 
+def esvaziar_carrinho(carrinho):
+    if not carrinho:
+        print("O carrinho já está vazio.")
+        input("Pressione Enter para continuar...")
+        return
+    resp=input("Esvaziar carrinho? (s/n): ").strip().lower()
+    if resp in ['s', 'sim']:
+        carrinho.clear()
+        print("Carrinho esvaziado.")
+    else:
+        print("Operação cancelada.")
+    input("Pressione Enter para continuar...")
+
+
+def remover_do_carrinho(carrinho, produtos):
+    if not carrinho:
+        print("O carrinho está vazio.")
+        input("Pressione Enter para continuar...")
+        return
+
+    print("Produtos no carrinho:")
+    total_unidades=0
+    for codigo, quantidade in carrinho.items():
+        p=produtos[codigo]
+        total_unidades += quantidade
+        print(f"{codigo} - {p['nome']}: {quantidade} unidades")
+    print(f"Total: {total_unidades} unidades")
+
+    codigo=input("\nCódigo do produto a remover: ").strip()
+    if codigo == "":
+        print("Código não pode estar vazio.")
+        input("Pressione Enter para continuar...")
+        return
+    if codigo not in carrinho:
+        print("Produto não está no carrinho.")
+        input("Pressione Enter para continuar...")
+        return
+    if codigo not in produtos:
+        print("Produto não encontrado.")
+        input("Pressione Enter para continuar...")
+        return
+
+    quantidade_atual = carrinho[codigo]
+    resp=input(f"Remover quantas unidades? (1-{quantidade_atual}, Enter=todo): ").strip()
+
+    if resp == "":
+        del carrinho[codigo]
+        print(f"{produtos[codigo]['nome']} removido do carrinho.")
+    else:
+        try:
+            q=int(resp)
+            if q < 1 or q > quantidade_atual:
+                print(f"Quantidade inválida. Deve ser entre 1 e {quantidade_atual}.")
+                input("Pressione Enter para continuar...")
+                return
+            if q == quantidade_atual:
+                del carrinho[codigo]
+                print(f"{produtos[codigo]['nome']} removido do carrinho.")
+            else:
+                carrinho[codigo] -= q
+                print(f"{q} unidade(s) de {produtos[codigo]['nome']} removidas.")
+        except ValueError:
+            print("Quantidade inválida.")
+            input("Pressione Enter para continuar...")
+            return
+
+    input("Pressione Enter para continuar...")
+
+
 def calcular_desconto(total, quantidade):
     if quantidade >= limite_desconto:
         desconto = total * taxa_desconto
@@ -176,6 +245,7 @@ def calcular_desconto(total, quantidade):
     return 0.0, total
 
 def listar_produtos(produtos):
+    print("=== CONSULTAR PRODUTOS ===")
     print("1 - Ver Todos" )
     print("2 - Filtrar por categoria")
     print("3 - Procurar por nome ")
@@ -273,6 +343,8 @@ def main():
         print("2 - Adicionar Produtos ao carrinho")
         print("3 - Consultar Carrinho")
         print("4 - Pagar e emitir Fatura")
+        print("5 - Esvaziar carrinho")
+        print("6 - Remover produto do carrinho")
         print("0 - Terminar e guardar stock")
         op=input("Opção: ").strip()
 
@@ -301,6 +373,10 @@ def main():
             consultar_carrinho(carrinho,produtos)
         elif op=="4":
             pagar_carrinho(carrinho,produtos)
+        elif op=="5":
+            esvaziar_carrinho(carrinho)
+        elif op=="6":
+            remover_do_carrinho(carrinho, produtos)
         elif op=="0":
             resp=input("Guardar stock? (s/n): ").strip().lower()
             if resp in ['s', 'sim']:
