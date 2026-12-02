@@ -15,12 +15,16 @@ def ler_produtos(nome_ficheiro):
     produtos={}
     try:
         f=open(nome_ficheiro,"r", encoding="utf-8")
+        linhas=f.readlines()
+        f.close()
     except OSError:
         print("Erro: não foi possível abrir o ficheiro", nome_ficheiro)
         return None
+    except UnicodeDecodeError:
+        print("Erro: o ficheiro", nome_ficheiro, "não está em UTF-8")
+        return None
 
-    f.readline()
-    for linha in f:
+    for linha in linhas[1:]:
         linha=linha.rstrip("\n")
         if linha.strip() =="":
             continue
@@ -45,7 +49,6 @@ def ler_produtos(nome_ficheiro):
             continue
         produtos[codigo]={"nome": nome, "categoria": categoria, "preco":preco, "stock":stock}
 
-    f.close()
     return produtos 
 
 def guardar_produtos(nome_ficheiro, produtos):
@@ -156,11 +159,12 @@ def pagar_carrinho(carrinho, produtos):
             desc, _ = calcular_desconto(subtotal, quantidade)
             total_bruto+=subtotal
             total_desc+=desc
-            print(f"{codigo:<7} {p['nome']:<30} {quantidade:>5} {p['preco']:>8.2f} {subtotal:>8.2f} {desc:>8.2f} {subtotal - desc:>8.2f}")
+            print(f"{codigo:<10} {p['nome'][:35]:<35} {quantidade:>5} {p['preco']:>9.2f} {subtotal:>9.2f} {desc:>9.2f} {subtotal - desc:>9.2f}")
 
-    print(f"{'Subtotal:':<60}{total_bruto:>18.2f}")
-    print(f"{'Descontos:':<60}{-total_desc:>18.2f}")
-    print(f"{'TOTAL A PAGAR:':<60}{total_bruto - total_desc:>18.2f}")
+    print("-" * 92)
+    print(f"{'Subtotal:':<82}{total_bruto:>10.2f}")
+    print(f"{'Descontos:':<82}{-total_desc:>10.2f}")
+    print(f"{'TOTAL A PAGAR:':<82}{total_bruto - total_desc:>10.2f}")
    
     for codigo in carrinho:
         produtos[codigo]["stock"]-=carrinho[codigo]
@@ -281,6 +285,7 @@ def listar_produtos(produtos):
             maximo=float(input("Preço máximo: ").replace(",","."))
         except ValueError:
             print("Preço inválido.")
+            input("Pressione Enter para continuar...")
             return 
         for codigo in produtos:
 
@@ -367,8 +372,10 @@ def main():
                 quantidade=int(input("Quantidade: ").strip())
             except ValueError:
                 print("Quantidade inválida.")
+                input("Pressione Enter para continuar...")
                 continue
             adicionar_produto_carrinho(carrinho, produtos, codigo, quantidade)
+            input("Pressione Enter para continuar...")
         elif op=="3":
             consultar_carrinho(carrinho,produtos)
         elif op=="4":
@@ -380,7 +387,7 @@ def main():
         elif op=="0":
             resp=input("Guardar stock? (s/n): ").strip().lower()
             if resp in ['s', 'sim']:
-                nome=input("Ficheiro onde guardar (Enter = " + ficheiro + ".txt): ").strip()
+                nome=input("Ficheiro onde guardar (Enter = " + ficheiro + "): ").strip()
                 if nome=="":
                     nome=ficheiro
                 # Garantir que termina com .txt
@@ -389,11 +396,16 @@ def main():
                 if guardar_produtos(nome,produtos):
                     print("Stock guardado em", nome)
                     break
+                input("Pressione Enter para continuar...")
             else:
                 print("Stock não foi guardado.")
                 break
         else:
             print("Opção inválida")
+            input("Pressione Enter para continuar...")
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (EOFError, KeyboardInterrupt):
+        print("\nPrograma interrompido. O stock não foi guardado.")
